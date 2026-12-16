@@ -40,3 +40,5 @@ Checks used synthetic data. Linux Swift 6.1.2 came from a temporary Swift.org to
 ## Optional Swift Playground setup
 
 The on-demand Swift Playground workflow builds a copy of Paperly.swiftpm using the same app and storage sources. The Linux ZIP integrity check passed. Opening, running and retaining ink in Swift Playground on a physical iPad require device verification. This source package does not replace the standalone installation gate.
+
+2026-12-16 · [Playground run 49825883014](https://github.com/Akshaj-Bisht/paperly/actions/runs/49825883014) at 9a0f990 passed the Xcode 26.3 generic iOS build. All eight files in the downloaded artifact matched the local ZIP byte for byte. Swift Playground execution on iPad remains unverified.
