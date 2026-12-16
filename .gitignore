@@ -1,0 +1,14 @@
+.build/
+.swiftpm/
+build/
+*.xcodeproj/
+DerivedData/
+*.xcresult/
+.DS_Store
+*.ipa
+*.mobileprovision
+*.p12
+*.pem
+*.drawing
+*.paperly
+*.paperly.json
