@@ -5,7 +5,7 @@ permissions:
 jobs:
   playground:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
@@ -55,7 +55,13 @@ jobs:
           library="$data/Library/Application Support/Paperly/Library/notebooks"
           for _ in {1..60}; do
             if test -d "$library"; then
-              echo "Library initialized after scene activation"
+              echo "Library initialized"
+              mkdir -p "$GITHUB_WORKSPACE/build/screens"
+              for mode in light dark; do
+                xcrun simctl ui "$device" appearance "$mode"
+                sleep 5
+                xcrun simctl io "$device" screenshot "$GITHUB_WORKSPACE/build/screens/$mode.png"
+              done
               exit 0
             fi
             sleep 1
@@ -67,3 +73,9 @@ jobs:
           name: Paperly-Playground
           path: build/source/
           if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Playground-Startup
+          path: build/screens/
+          if-no-files-found: error
+          retention-days: 7

@@ -17,7 +17,8 @@ colors, separator, _ = sources.pop("PaperlyApp.swift").partition("@main")
 if not separator:
     raise ValueError("Expected a separate app entry point")
 sources["Colors.swift"] = colors
-sources["MyApp.swift"] = (root / "Playground/MyApp.swift").read_text()
+for name in ("MyApp.swift", "ContentView.swift"):
+    sources[name] = (root / "Playground" / name).read_text()
 with ZipFile(archive, "w") as output:
     folder = ZipInfo(package)
     folder.create_system = 3
