@@ -4,11 +4,11 @@
 
 | Milestone | Code | Linux | macOS CI | Simulator | Actual iPad | State |
 |---|---|---|---|---|---|---|
-| 0 | XcodeGen, workflow, simulator selection, packaging | Static checks passed | Blocked, no remote | Not run | Not run | Open |
-| 1 | One-page writing increment | 6 core tests passed | Blocked | Not run | Not run | Open |
+| 0 | XcodeGen, workflow, simulator selection, packaging | Static checks passed | IPA validated | Launched | Not run | Open |
+| 1 | One-page writing increment | 6 core tests passed | 6 core tests passed | 3 tests passed | Not run | Open |
 | 2–5 | Not started | Not run | Not run | Not run | Not run | Await gates |
 
-## Implemented, awaiting Apple SDK verification
+## Implemented, awaiting physical iPad verification
 
 - project.yml defines a shared Paperly scheme, application, hosted tests and UI tests. The workflow uses macos-15, Xcode 26.3 and checksum-pinned XcodeGen 2.49.1. Device packaging checks the extracted app, plist, arm64 and iOS platform, archive root and SHA-256. No signing material required.
 - SwiftUI library, empty state, create/open/rename, confirmed Trash and restore, unreadable-file recovery export. One fixed A4 page, blank or ruled. PencilKit canvas and page-scoped undo, three ink tools with persisted widths, four swatches and custom color, two erasers, input toggle, shared UIKit zoom/pan, save status, retry, flush on navigation and lifecycle events, editable JSON export.
@@ -16,15 +16,23 @@
 
 ## Checks and evidence
 
-All checks below ran on the working tree, with synthetic data. Linux Swift 6.1.2 came from a temporary Swift.org toolchain with local ncurses and libxml2 compatibility libraries. No system packages were changed.
+Checks used synthetic data. Linux Swift 6.1.2 came from a temporary Swift.org toolchain with local ncurses and libxml2 compatibility libraries. No system packages were changed.
 
 - PASS (exit 0) — `swift test -j 2`, six Swift Testing cases. Unicode and stable IDs survive reopen, rename and Trash. Wrong page and stale revision fail. Injected full-disk errors preserve bytes. Unknown schema, malformed JSON and missing ink stay recoverable. Debounce, bounded delay, overlapping flushes and retry after permission error passed.
 - PASS (exit 0) — `swiftc -frontend -parse App/*.swift AppleTests/*.swift UITests/*.swift`. Syntax only. No Apple modules were type-checked.
-- PASS (exit 0) — `bash -n` on each shell script, `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 .github/workflows/build.yml`, PyYAML 6.0.3 project references and synthetic simulator inclusion/exclusion checks. Downloaded XcodeGen ZIP matched the SHA-256 in scripts/test-apple.sh. Its iOS preset includes iPhone by default, so every target explicitly sets family 2.
-- BLOCKED — no origin, no pushed workflow or authorized hosted run. No XcodeGen execution, xcodebuild result, simulator screenshots, IPA, hash, SideStore install, update, refresh, performance or device evidence. Apple tests cover synthetic native stroke persistence, invalid ink rejection and a library UI flow. All remain unrun.
+- PASS (exit 0) — `bash -n` on each shell script, `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 .github/workflows/build.yml`, PyYAML 6.0.3 project references and synthetic simulator inclusion/exclusion checks. Downloaded XcodeGen ZIP matched the SHA-256 in scripts/generate.sh. Its iOS preset includes iPhone by default, so every target explicitly sets family 2.
+
+## Public macOS build · 2026-12-16
+
+[Run 3](https://github.com/Akshaj-Bisht/paperly/actions/runs/49817669217) passed on commit `c2cce858002fcb7b57b8dafbda1e0e0ad8ae1cde`. Run 1 saw only simulator placeholders, so discovery now uses simctl and boots the selected device. Run 2 caught ambiguous CGFloat formatting, fixed with an explicit Double conversion.
+
+- PASS — Xcode 26.3 (17C529), SDK 26.2, six portable tests, shared scheme generation and unsigned arm64 Release build for iPadOS 18.0 and newer.
+- PASS — iPad (A16) simulator 26.2, two PencilKit tests (native stroke save/reopen and corrupt drawing refusal) and one UI test (create, select tool, rename, reopen, Trash and restore).
+- PASS — [Paperly-unsigned-3](https://github.com/Akshaj-Bisht/paperly/actions/runs/49817669217/artifacts/17010700641) downloaded and rechecked with `sha256sum -c SHA256SUMS` and `unzip -t Paperly-unsigned.ipa`. IPA SHA-256 is `e44f7d41a3b7164cb3940a4697d189e998a188e4ef67d1a8de7ee3808ede1537`. Artifact expires 2027-03-16.
+- NOT RUN — personal signing, real launch, stylus input, offline lifecycle checks, refresh, update, screenshot review and performance measurements.
 
 ## Decisions and remaining risk
 
 - Schema 1 embeds native ink in one atomic JSON manifest per notebook. This avoids a multi-file commit window for one page but rewrites the whole file per save. Trash is a reversible timestamp. See ARCHITECTURE.md for format, recovery and the planned migration preserving IDs and originals. No in-app import yet. Export is editable source only. Use disposable fixtures.
 - Narrow windows use a horizontal shelf. The library uses a grid with a Trash switch until folders and multi-page navigation. Confirm clipping, VoiceOver, contrast, undo, gestures, drawing alignment and zoom quality on the target device. Background time is finite and abrupt termination before a completed save can lose recent strokes.
-- Next, verify the first macOS run. Record the Actions URL, commit, checksum and first install outcome. Follow TESTING.md’s first personal build record. Apple Pencil remains a separate open check. Keep Phase 2 gated.
+- Next, personally sign build 3 with SideStore and record the install outcome. Follow TESTING.md’s first personal build record. Apple Pencil remains a separate open check. Keep Phase 2 gated.
