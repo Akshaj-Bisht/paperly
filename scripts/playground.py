@@ -1,6 +1,6 @@
 """Create a self-contained Swift Playground app from the native app sources."""
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
 archive = root / "build/Paperly-Playground.zip"
@@ -10,9 +10,24 @@ for directory in ("App", "Sources/PaperlyCore"):
     files.extend(sorted((root / directory).rglob("*.swift")))
 if len({file.name for file in files}) != len(files):
     raise ValueError("Playground source names must be unique")
-with ZipFile(archive, "w", compression=ZIP_DEFLATED) as output:
-    for file in files:
-        output.write(file, "Paperly.swiftpm/" + file.name)
+# Ship an explicit writable directory even when the checkout is read-only.
+package = "PaperlyNotes.swiftpm/"
+sources = {file.name: file.read_text() for file in files}
+colors, separator, _ = sources.pop("PaperlyApp.swift").partition("@main")
+if not separator:
+    raise ValueError("Expected a separate app entry point")
+sources["Colors.swift"] = colors
+sources["MyApp.swift"] = (root / "Playground/MyApp.swift").read_text()
+with ZipFile(archive, "w") as output:
+    folder = ZipInfo(package)
+    folder.create_system = 3
+    folder.external_attr = (0o40755 << 16) | 0x10
+    output.writestr(folder, b"")
+    for name, text in sources.items():
+        item = ZipInfo(package + name)
+        item.create_system = 3
+        item.external_attr = 0o100644 << 16
+        output.writestr(item, text, compress_type=ZIP_DEFLATED)
 print(archive)
 
 # Let a new iPad-created project supply its own manifest and @main entry point.

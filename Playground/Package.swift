@@ -9,9 +9,9 @@ let package = Package(
         .iOSApplication(
             name: "Paperly",
             targets: ["AppModule"],
-            bundleIdentifier: "me.akshajbisht.paperly",
-            displayVersion: "0.1.0",
-            bundleVersion: "1",
+            bundleIdentifier: "me.akshajbisht.paperly.playground",
+            displayVersion: "0.1.1",
+            bundleVersion: "2",
             appIcon: .placeholder(icon: .pencil),
             accentColor: .presetColor(.green),
             supportedDeviceFamilies: [.pad],
