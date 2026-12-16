@@ -123,7 +123,7 @@ private struct ToolShelf: View {
                     } label: {
                         HStack {
                             swatch(editor.style.color)
-                            Text(editor.style.width.formatted(.number.precision(.fractionLength(1))))
+                            Text(Double(editor.style.width).formatted(.number.precision(.fractionLength(1))))
                                 .monospacedDigit()
                         }.padding(.horizontal, 8).frame(minHeight: 44)
                     }
