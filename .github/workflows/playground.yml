@@ -22,6 +22,22 @@ jobs:
           xcodebuild -scheme Paperly -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/PlaygroundBuild" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Build single-file import with a fresh app entry point
+        run: |
+          sample="$RUNNER_TEMP/ImportTest.swiftpm"
+          mkdir "$sample"
+          cp Playground/Package.swift build/Paperly.swift "$sample/"
+          cat > "$sample/MyApp.swift" <<'SWIFT'
+          import SwiftUI
+          @main
+          struct MyApp: App {
+              var body: some Scene { WindowGroup { PaperlyRoot() } }
+          }
+          SWIFT
+          cd "$sample"
+          xcodebuild -scheme Paperly -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ImportBuild" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Paperly-Playground
