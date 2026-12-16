@@ -12,7 +12,10 @@ unzip -q "$tools/gen.zip" -d "$tools"
 project=(-project Paperly.xcodeproj -scheme Paperly)
 xcodebuild -list -project Paperly.xcodeproj
 test -f Paperly.xcodeproj/xcshareddata/xcschemes/Paperly.xcscheme
-xcodebuild "${project[@]}" -showdestinations | tee "$tools/destinations"
-device=$(python3 scripts/simulator.py < "$tools/destinations")
-xcodebuild "${project[@]}" -destination "platform=iOS Simulator,id=$device" \
+xcrun simctl list runtimes
+xcrun simctl list devices available --json > "$tools/devices.json"
+device=$(python3 scripts/simulator.py < "$tools/devices.json")
+xcrun simctl bootstatus "$device" -b
+xcodebuild "${project[@]}" -showdestinations
+xcodebuild "${project[@]}" -parallel-testing-enabled NO -destination "platform=iOS Simulator,id=$device" \
   -derivedDataPath "$PWD/build/Simulator" test
