@@ -36,3 +36,7 @@ Checks used synthetic data. Linux Swift 6.1.2 came from a temporary Swift.org to
 - Schema 1 embeds native ink in one atomic JSON manifest per notebook. This avoids a multi-file commit window for one page but rewrites the whole file per save. Trash is a reversible timestamp. See ARCHITECTURE.md for format, recovery and the planned migration preserving IDs and originals. No in-app import yet. Export is editable source only. Use disposable fixtures.
 - Narrow windows use a horizontal shelf. The library uses a grid with a Trash switch until folders and multi-page navigation. Confirm clipping, VoiceOver, contrast, undo, gestures, drawing alignment and zoom quality on the target device. Background time is finite and abrupt termination before a completed save can lose recent strokes.
 - Next, personally sign build 3 with SideStore and record the install outcome. Follow TESTING.md’s first personal build record. Apple Pencil remains a separate open check. Keep Phase 2 gated.
+
+## Optional Swift Playground setup
+
+The on-demand Swift Playground workflow builds a copy of Paperly.swiftpm using the same app and storage sources. The Linux ZIP integrity check passed. Opening, running and retaining ink in Swift Playground on a physical iPad require device verification. This source package does not replace the standalone installation gate.
