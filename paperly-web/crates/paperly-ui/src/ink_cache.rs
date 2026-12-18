@@ -63,7 +63,7 @@ fn raster(lines: &[&Stroke], top: f32) -> Option<Arc<RenderImage>> {
         );
     }
     let mut bytes = pixels.take_demultiplied();
-    for rgba in bytes.chunks_exact_mut(4) {
+    for rgba in bytes.as_chunks_mut::<4>().0 {
         rgba.swap(0, 2);
     }
     let frame = ImageFrame::from_bgra(w, h, bytes, Duration::ZERO).ok()?;
