@@ -1,12 +1,13 @@
 ---
 name: paperly-acceptance-qa
-description: Review a milestone, run test and regression checks, assess performance, verify UI and native functionality, and report blockers with honest evidence before release.
+description: Review milestones, cross-platform tests, physical Apple Pencil, browser offline storage, Markdown and data integrity; report actual evidence and blockers.
 ---
 
-# Acceptance and release QA
-1. Read docs/TESTING.md, ROADMAP.md and STATUS.md. Identify milestone's mandatory gate and actual evidence required. Enumerate git changes and risky paths.
-2. Run portable unit tests where supported; macOS app and device builds plus simulator tests when available. Validate IPA metadata. Record commands/exit codes/logs. Do not infer Pencil or account signing behavior from a simulator.
-3. Review save races, page identity, crash recovery, destructive actions, asset bounds, PDF orientation, keyboard/accessibility, theme, responsive layouts, gestures, memory and backup. Use real synthetic content, not fake screenshots. Inspect actual app screenshots individually.
-4. Request specific owner-only checks: physical iPad Pencil model + OS; write/save/close/reopen, offline, multi-page transitions, PDF export, refresh/update after backup. Don't claim passed until observed; redact private data.
-5. Measure target performance on 200-page synthetic notebook if possible. Record conditions/actual values or NOT RUN; no made-up numbers. Identify severe bugs, prioritize data loss and crash risk, fix or keep gate blocked.
-6. Update STATUS.md table and report confirmed features, unresolved failures, tests not run, decisions/deviations, artifact hashes, and the exact next action. Do not mark v1.0 ready based solely on compilation.
+# Paperly Acceptance Qa
+
+1. Read TESTING, ROADMAP, STATUS and relevant skills. Identify explicit gate; source changes and risks, no fake build/test claims.
+2. Run portable Rust tests and real wasm/Trunk build, supported GPUI tests, native Linux/Windows checks when available and browser Chromium/WebKit Playwright. Capture real screenshots and inspect every intended layout. Browser emulation is not physical Safari or GPU/pen proof; record blocked GPU environments.
+3. Review pointer capture, palm/pressure fallback, page transforms, revision transactions, save errors, archive validation, external .md edits, PDF alignment, cache updates and safe external backup. Use synthetic fixture notes only.
+4. Request specific actual owner iPad tests (Pencil model, Safari and Home Screen, resting palm, two-finger gestures, save/cold reopen and airplane mode), Android PWA checks; verify Linux HD4000 and Windows launch separately. Don't claim native mobile distribution.
+5. Measure 200-page goals, actual latency/memory/cache trends and user comfort; not guaranteed 120fps. Prioritize ink/data corruption and offline failures above visual polish.
+6. Update STATUS with commands/exits, screenshots, platform results, deviations and next action. Keep gate blocked if required physical test unavailable. No stable release with severe data risk.

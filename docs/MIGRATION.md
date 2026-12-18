@@ -1,0 +1,9 @@
+# Preserve existing Swift implementation
+
+The new platform is a PWA, not a conversion of the native runtime. Existing Swift source/PencilKit may provide product lessons but the Rust web drawing engine is a separate implementation. User already had a Swift Paperly project; its current source and app data are not part of this kit.
+
+1. Prefer a separate directory/repository named paperly-web. If keeping the same Git repository, inspect git status and get owner approval for the branch/move strategy. Preserve all existing source, build workflows, history, docs and uncommitted changes; do not overwrite or delete. A new workspace is the safe default.
+2. Retain native notes and backups; do not assume browser storage can read app sandbox. Do not wipe old app data. Before migrating notes, owner should export both editable native archive (if available) and PDF backup; verify both outside app first.
+3. Native PencilKit PKDrawing bytes are not a portable web stroke format. Never claim to decode opaque PKDrawing in Rust without a documented converter. Supported initial migration: import exported PDFs as read-only backgrounds with new web ink. Native editable strokes can migrate only if source exports documented stroke points, widths/colors, geometry/transforms and assets, via a separately validated converter. Exported images/PDF are not editable original ink.
+4. Keep .paperly filename extension if desired, but distinguish web archive via explicit new portable format marker (e.g. paperly) and content/encoding fields distinct from legacy native schema + schemaVersion and reject incompatible/native archive safely. Preserve source archive, never silently reinterpret. Only create migrated copies, remap duplicate IDs, report dropped/flattened features.
+5. Record actual tests and statuses for the web implementation independently from native. Old prewarm issue irrelevant to browser startup, but no claim PWA handwriting works until physical test.

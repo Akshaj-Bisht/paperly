@@ -1,0 +1,4 @@
+trunk-version = "=0.22.2"
+
+[tools]
+wasm_bindgen = "0.2.130"

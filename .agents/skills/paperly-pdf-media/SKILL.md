@@ -1,12 +1,12 @@
 ---
 name: paperly-pdf-media
-description: Implement or review PDFKit document import, file picker, PDF overlay/rendering, image placements, shared page geometry and page-range PDF export.
+description: Implement PDF import/page rendering, local images, shared transforms and export across web and desktop with original assets preserved.
 ---
 
-# PDF and media workflow
-1. Read docs/ARCHITECTURE.md rendering, persistence and geometry. Inspect Apple PDFKit/Core Graphics docs and actual SDK. Do not overwrite PDF source or bind ink identity to viewport.
-2. Use system importer/PhotosPicker; copy security-scoped content during authorized access then release access. Store original asset once under UUID, maintain page index and crop/rotation data. Handle bad/password-protected/oversized documents with meaningful errors.
-3. Normalize page coordinates shared by background, placements, PencilKit, thumbnails and export. Account for page sizes, crop/media box, rotation and UIKit/PDF origins. Render bounded preview tiles/images; no full document at max resolution. Cancel large tasks safely.
-4. Keep source PDF separate from native editable strokes. For export, use original vector source when achievable and render ink with documented bounded scale, correct orientation and no clipping. If source flattened or ink rasterized, document limitation; keep editable backup independently.
-5. Test identifiable markers on rotated and mixed-size source PDF and export, reopened PDF page counts/order/dimensions, page ranges, original bytes unchanged, missing/corrupt source and file scope. Use synthetic PDF fixtures.
-6. Do not claim text searchability/vector fidelity without inspecting result. Return proof and device-only actions.
+# Paperly Pdf Media
+
+1. Read ARCHITECTURE PDF/media and geometry, TESTING. Web uses pinned local PDF.js/worker via thin JS bridge; native desktop choose separately verified Rust/native library or defer feature rather than pretending browser JS works natively.
+2. User file picker only, original bytes stored once under stable asset ID, no upload/network. Validate sizes/page count, handle password using supported API, reject invalid/protected restrictions safely. Cancel stale work, bounded textures/cache.
+3. Shared page coordinate transform with crop and rotation, source PDF behind editable vector ink. Images with stable placements; no source overwrite. PDF export preserve vector/text source where achievable, correct page dimensions/order, ink vector overlay or disclosed raster fallback; editable archive separate.
+4. Test identifiable markers in mixed-size/rotated PDF, reopen exports, original hash, page ranges, invalid/missing source, large-file memory/cache and offline worker availability. Use synthetic assets.
+5. Report what actually preserves fidelity and tested platforms. Do not claim export complete if visual alignment unverified.

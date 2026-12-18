@@ -1,17 +1,35 @@
 # Paperly
 
-An offline iPad notebook built with SwiftUI, UIKit and PencilKit. The first increment covers a library and a single A4 sheet per notebook. **Personal installation and real handwriting are unverified.** See [status](docs/STATUS.md) for test evidence.
+Paperly is a local-first handwriting notebook built with **Rust and GPUI**. The current prototype runs in a browser through WebAssembly. You can open a blank or ruled page, write on it, and come back to your strokes after a reload. No account or backend is required.
 
-- Run `swift test` with Swift 6 for the Foundation storage and autosave tests.
-- On the pinned Mac runner, `bash scripts/generate.sh` runs core tests and generates the project. Run `bash scripts/package.sh` to build and verify the unsigned IPA, then `bash scripts/test-apple.sh` for simulator tests.
-- See [delivery](docs/DELIVERY.md) for the GitHub Actions and SideStore procedure. No app signing secrets belong here.
-- Touch drawing starts enabled for a third-party stylus. Pan with two fingers and pinch to zoom. The hand button switches to Pencil-only input with one-finger panning. Tap the current ink tool again to edit width and color.
-- The share button exports the current notebook as editable JSON. There is no in-app import yet. Use synthetic notes until save, recovery and updates have been validated on the iPad.
+## Try the prototype
 
-[Product](docs/PRODUCT.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Test protocol](docs/TESTING.md)
+On Linux, install [rustup](https://rustup.rs/) and run these commands from the repository root. The workspace pins Rust and the WebAssembly target.
 
-## Swift Playground on iPad
+```sh
+cd paperly-web
+cargo install trunk --version 0.22.2 --locked
+trunk serve --address 127.0.0.1 --port 8080
+```
 
-Use Swift Playground 4.7 or later for Swift 6. Download **Paperly-Playground** from a successful [Swift Playground run](https://github.com/Akshaj-Bisht/paperly/actions/workflows/playground.yml) while signed into GitHub. Alternatively, run `python3 scripts/playground.py` on Linux and transfer `build/Paperly-Playground.zip` to Files. Tap the ZIP once, open PaperlyNotes.swiftpm in Swift Playground and press Run. No code pasting or IPA installation is involved. Test with disposable notes and check persistence after closing the project and reopening it. Do not assume the installed app and the playground share data.
+Open [localhost on port 8080](http://127.0.0.1:8080). Draw with a mouse or stylus, change the pen color and width, erase a whole stroke, or undo and redo. Use one finger to pan and two to zoom. **Fit** brings the page back into view.
 
-If the downloaded project fails during prewarm but a new App playground runs, use the single-file import. Run `python3 scripts/playground.py` to generate `build/Paperly.swift`. In a fresh App playground, use the sidebar’s **+ → Insert from** to add Paperly.swift. In MyApp.swift change only `ContentView()` inside WindowGroup to `PaperlyRoot()` and run. Keep the original project and its data. Test with disposable notes.
+The development server skips offline caching. See the [build and testing guide](paperly-web/README.md) for release builds and offline tests.
+
+## Keep a copy of your work
+
+Paperly saves editable strokes in the browser’s IndexedDB. Wait for **Saved** before closing the page. Use **Download ink** to keep a JSON backup outside the browser. **Restore as copy** opens a separate page with its own URL, so bookmark it.
+
+Browser storage can be cleared, and Safari and an installed Home Screen app may store data separately. Use test notes while device and recovery checks are still underway.
+
+## From Swift to Rust
+
+Paperly started as an iPad app using SwiftUI and PencilKit. The [original Swift implementation](https://github.com/Akshaj-Bisht/paperly/tree/swift-legacy) remains available. Keep your original notes and backups. The Rust prototype cannot import PencilKit drawings or Swift archives. See the [migration guide](docs/MIGRATION.md).
+
+The new implementation separates the [Rust ink model](paperly-web/crates/paperly-core), [GPUI rendering](paperly-web/crates/paperly-ui), and [browser integration](paperly-web/crates/paperly-web). The plan is to share the ink model and UI across native Linux and Windows apps and an installable web app for iPad and Android.
+
+## Project status
+
+The one-page prototype has passed drawing, save, restore, and offline reload tests in Chromium and WebKit on Linux. Apple Pencil input, offline cold starts on iPad, and Android support still need device testing. Multipage notebooks, plain Markdown editing, and native desktop builds are planned.
+
+[Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Test results](docs/STATUS.md) · [Device checklist](docs/TESTING.md)

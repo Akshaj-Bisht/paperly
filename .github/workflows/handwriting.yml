@@ -1,0 +1,29 @@
+name: Handwriting
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: paperly-web
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          rustup show
+          curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.22.2/trunk-x86_64-unknown-linux-gnu.tar.gz -o /tmp/trunk.tar.gz
+          echo '26fca8a9952e46cd7d8b8b9a2e2c1786c090fc14b8e10b6678ab4d0f9f1a385f  /tmp/trunk.tar.gz' | sha256sum -c -
+          tar xf /tmp/trunk.tar.gz -C ~/.cargo/bin trunk
+          npm ci
+          npx playwright install --with-deps chromium webkit
+      - run: ./scripts/check.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: paperly-web
+          path: |
+            paperly-web/artifacts
+            paperly-web/dist

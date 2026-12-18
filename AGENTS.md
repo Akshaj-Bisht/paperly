@@ -1,38 +1,33 @@
-# Paperly repository instructions
+# Paperly Rust PWA repository instructions
 
-## Objective
-Build a dependable, native iPad handwritten notebook. Priorities: (1) notes must not be lost; (2) handwriting must feel natural; (3) interface stays out of the way; (4) offline note-taking; (5) simple, reproducible development and personal installation.
-
-## Sources of truth
-Read docs/PRODUCT.md, DESIGN.md, ARCHITECTURE.md, DELIVERY.md, ROADMAP.md, TESTING.md and STATUS.md. Use appropriate skills under .agents/skills. Treat current Apple SDK documentation and compiler output as authoritative for API availability; never invent APIs. If an implementation decision differs from the specs, record reason, impact, and migration in STATUS.md.
+## Objective and sources of truth
+Make a dependable, fast, local-first cross-platform handwriting-first notebook and Markdown editor, delivered as a native GPUI desktop app plus HTTPS installable mobile PWA. Priorities: notes must not be lost, natural writing, simple UI, offline use, convenient Linux iteration. Read docs/PRODUCT.md, DESIGN.md, ARCHITECTURE.md, MIGRATION.md, DOCUMENT_FORMAT.md, DELIVERY.md, ROADMAP.md, TESTING.md, STATUS.md and relevant project skills. Current compiler output and first-party API docs take precedence over guessed syntax. Record deviations and migration implications.
 
 ## Non-negotiable
-- iPad-only native Swift/SwiftUI plus UIKit/PencilKit. PDFKit and Core Graphics for documents. No Flutter, React Native, WKWebView drawing or custom Metal engine for MVP.
-- No mandatory accounts, cloud, ads, subscription, AI, OCR, analytics, telemetry or third-party trackers. Note-taking must work with Airplane Mode on.
-- Do not clone Notability or Goodnotes. A familiar workflow is fine; use the original Paperly layout, palette, system symbols and components. No copied assets.
-- PencilKit must own stroke capture/rendering. Don't translate every touch event through SwiftUI, draw freehand using a web canvas, or rasterize source ink for storage.
-- Preserve stable notebook/page UUIDs and original imported PDFs. Never reset corrupt drawings to empty and overwrite them. Never discard unsaved ink. Never use sample content as a substitute for actual functionality.
-- No silent destructive actions. Trash/confirmation for irreversible deletes, recoverable writes, backup/export.
-- Personal signing uses a constant bundle ID; no code signing secrets or private user notes in source, CI, logs or artifacts. No special entitlements unless justified and compatible with free signing.
-- No publishing, payment, account changes or permanent data deletion without owner authorization.
-- Use only the dependencies necessary. Favor Apple frameworks. Pin any added dependency/action version; document license, reason, and maintenance risk.
+- Rust + GPUI native desktop and browser target via Wasm, GPUI rendering for UI and ink; Canvas 2D overlay only when the tested GPUI renderer requires it. Minimal semantic DOM for web integration/accessibility. Rust owns domain, geometry, strokes, history and persistence contracts. Small JavaScript adapters for standard browser APIs/PWA/PDF integration are permitted. No native iOS SDK/signing workflow; Android PWA initially, no obligatory backend or independent custom GPU renderer for MVP. No fake UI.
+- Do not clone Goodnotes/Notability pixels/assets; keep Paperly's original minimal stationery design, colors and icons. Accessible buttons, labels, actual data, no filler.
+- No mandatory accounts/cloud/subscription/ads/AI/OCR/telemetry; no remote uploads of notes. Works fully offline after first verified HTTPS install/cache. All required assets local to app origin, including PDF worker/fonts/codecs. Avoid external CDN dependencies at runtime.
+- Retain stable page/notebook UUIDs and editable vector strokes. Never overwrite unreadable content with empty. Do not clear IndexedDB, CacheStorage indiscriminately or delete prior Swift data. Backup and restore from first usable build. No false Saved state before transaction complete. Browser persistence can be revoked/cleared; explain data risk.
+- Maintain stable production origin and versioned format; Safari tab/home screen may differ in data storage. No unapproved new deployment origin, public repo, paid services, account access, native project deletion. Preserve user's changes.
+- Treat imported files as untrusted; validate ZIP paths/size/ratios/IDs/schema, PDF/image sizes; sanitize filenames, no raw HTML injection, no eval of user content, no private notebook data in logs, tests or deployed artifacts.
 
-## Engineering conventions
-- Proposed iPadOS deployment floor 18.0; verify owner OS first and SDK compatibility. Build with a pinned, supported Xcode version and macOS runner image; do not assume SDK versions from Linux.
-- Proposed bundle ID: me.akshajbisht.paperly; owner may change before the first installed build, then keep it stable. App target family iPad (2). Arm64 device artifact, not simulator.
-- Swift 6-compatible design: explicit main-actor UI and canvas, disciplined background I/O, no unchecked Sendable to mask real races. Prefer plain value models, protocol seams, small cohesive modules, native Observation where available.
-- File-backed canonical notebook manifests and per-page data. SwiftData, if introduced, is a rebuildable optional index, never a second source of truth.
-- All UI actions (tool selection, save, navigation, export) must be wired. Accessible SF Symbols, descriptive VoiceOver labels, >=44pt regular touch targets where feasible, adaptive interface and Dynamic Type in settings/library.
-- Keep one main user-facing application, minimize screens, dependencies and feature flags. Use conditional compilation only where needed for portable tests.
-- No blanket reformatting unrelated code. Review git status/diff; preserve existing changes; avoid committing generated artifacts, private notes or DerivedData.
+## Engineering
+- Pinned toolchain in rust-toolchain.toml (stable single-threaded web first; nightly only if justified), committed Cargo.lock for app; pin Trunk matching crates, record commands and versions. Pin browser/PDF/ZIP dependencies; prefer minimal wasm-compatible libraries and document license/security/maintenance. Do not commit target/, screenshots of private material, build caches or real notes.
+- Keep pure Rust crate paperly-core with no DOM/WASM-only dependency boundary; test natively. paperly-ui owns shared GPUI UI; paperly-web and paperly-desktop own platform adapters. Avoid platform fs or threads in wasm32; separate web adapters. Don't use blocking I/O or expensive work per event. Feature-detect optional APIs.
+- Avoid rebuilding GPUI view trees for every pointer sample. Collect samples into a stable mutable drawing session, invalidate/paint once per animation frame using the supported GPUI window API or browser animation frame bridge, commit stroke once, schedule durable transaction, surface UI state only as needed. No full-page image raster as canonical ink.
+- Use same coordinate transform for templates/PDF/ink/selection/export; fixed logical units, DPR-aware canvas. Touch arbitration is explicit; ignore palm/finger marks in pencil-only mode, support pinch/pan with documented fallback. Do not globally block scrolling/zoom.
+- Local dev via Trunk (verify syntax and network binding), Cargo checks, Linux Playwright screenshots. Static release build only, validated HTTPS origin for offline PWA. No mandatory Mac.
+- Every visible action works. UI keyboard/focus/VoiceOver labels; >=44px regular touch targets where possible; responsive and safe areas. Test actual screenshots. Use synthetic notes.
 
 ## Workflow
-1. Inspect repository and STATUS; choose milestone and relevant skills.
-2. Implement a vertical slice, source + tests + docs; avoid scaffolding that doesn't compile.
-3. Validate on available platforms. On Linux, use portable Swift tests and scripts only; do not report Linux as validating SwiftUI/PencilKit.
-4. Run macOS CI if authorized/available; record build ID or exact missing setup. Request real-iPad tests as needed.
-5. Review project generation, loading, save race behavior, error states, accessibility, and diff.
-6. Record confirmed vs unverified behavior in STATUS. Update docs when interfaces change.
-7. Final report: actual results, evidence, limitations, next step.
+1. Inspect git status and kit; isolate new implementation as in MIGRATION.md. Choose smallest milestone.
+2. Implement vertical slice with tests and docs. Avoid scaffolding that won't run.
+3. Run cargo fmt/test/clippy, wasm build, browser tests, capture/inspect screenshots. Report concrete evidence. A Linux WebKit run is not actual iPad Safari/Apple Pencil testing.
+4. Request explicit device-only check and explain why; no claim passed before owner confirmation. Keep unverified gates visible.
+5. Review data loss, performance, gestures, offline update, errors, accessibility, dependencies and diff. Update STATUS.md.
+6. Do not mark v1.0 stable while severe data/ink/offline bugs or required hardware gates are unresolved.
 
-Do not mark a phase done until its explicit acceptance gate passes. If the user asks for a later feature before a gate, keep the unverified status visible; do not silently claim completion.
+## Confirmed cross-platform contract
+- Separate Notebook and Markdown documents in one library; preserve plain UTF-8 .md files on desktop and import/export in web. Hybrid editing postponed, but versioned .paperly manifest must distinguish typed contents (ink pages, Markdown, assets) safely. Don't invent proprietary Markdown syntax or embed images without retaining original bytes. No fake convert of PKDrawing.
+- Shared pure core / command and repository contracts; native desktop adapter uses transactional/atomic files, web adapter IndexedDB. Standard .md files remain standalone on disk. Different storage locations do not synchronize automatically; manual export/import initially. Sync later, optional and explicitly configured, conflict-aware and privacy-preserving.
+- Linux & Windows native GPUI targets; Android/iPad web target. Android native not assumed; test actual mobile browsers. Observe HD4000 GPU capability and test native backend on user's machine; no promise of functioning renderer until verified. Do not require all desktop features on day one; handwriting gate first.

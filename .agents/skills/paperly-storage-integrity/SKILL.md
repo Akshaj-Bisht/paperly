@@ -1,12 +1,13 @@
 ---
 name: paperly-storage-integrity
-description: Implement or review notebook metadata, revision-safe drawing saves, atomic storage, backup/export, archive import, trash, migration, recovery and privacy.
+description: Implement local notebook/Markdown repositories, IndexedDB, native filesystem, save revisions, portable archives, backup, migrations and future sync readiness.
 ---
 
-# Data integrity workflow
-1. Read docs/ARCHITECTURE.md persistence contract and TESTING.md. Canonical per-notebook manifests and drawing files; optional SwiftData is a rebuildable index only.
-2. Define Codable versioned schemas, UUID-based paths, repository protocol/actor with injectable filesystem errors. Never derive file paths from notebook titles. Distinguish new blank page from missing/corrupt existing data.
-3. Capture immutable bytes, page ID and revision on relevant lifecycle events; debounced writes with bounded flush latency, serial actor, newer revisions win. Avoid stale save to wrong page; wait or retain dirty state on navigation and background. Save state reflects durable result and exposes retry. No unconditional canvas reset.
-4. Use atomic single-file writes and coherent manifest ordering or journal/versioned generation. Assets/page data before publish manifest, clean orphaned items only after consistency check. Recovery never overwrites unreadable ink with empty content. Trash is recoverable.
-5. Export coherent snapshot after flush. Validate archive schema, paths, symlinks, sizes/entry counts, compression ratios, IDs and references before staging import. Never overwrite on conflict; remap IDs. Include original PDF and editable ink. Use ZIP dependency only if justified and pinned; no shell tools on iPad.
-6. Test round trips, disk full/injected failure, interruption, concurrent/stale saves, migration/unknown versions, malformed malicious archives and duplicate restore. Use nonprivate synthetic data. Document any durability limitation honestly.
+# Paperly Storage Integrity
+
+1. Read ARCHITECTURE, DOCUMENT_FORMAT, MIGRATION and TESTING. Shared typed Document kinds, stable IDs, user data canonical vector ink or plain Markdown. Web IndexedDB; desktop atomic workspace files with common model. No mandatory remote server.
+2. Save deltas/snapshots identified by page/document ID and revision. Serialize writes, transaction compare-and-swap, wait for commit completion before Saved. Debounce bounded, flush on navigation/background where possible, handle browser suspension. Failed writes retain dirty state, retry, never overwrite corrupt/missing content with blank.
+3. Native .md external file changes detect via hash/mtime; preserve source and create conflict copy on conflict. Web .md import/export plain text, not binary replacement. Protect user-selected folders.
+4. Archive .paperly version marker, typed manifest, markdown and ink page contents plus original assets. Validate ZIP traversal/absolute paths/symlinks/limits/compression ratio, IDs/references/geometry/schema, stage import atomically, remap duplicates, never destructive overwrite. Unsupported hybrid preserved read-only until feature.
+5. Browser storage persistence request/estimate when supported; not guaranteed. External Files backup and verified restore, no cache/localStorage for notebook canonical data. Stable origin and distinct contexts; no data clearing during PWA update. Sync optional later, require owner opt-in and conflict policy, no upload now.
+6. Test save ordering, aborted/failed writes, duplicate/external conflict, migration, corrupt inputs and valid roundtrip across platform adapters. Report limitations.

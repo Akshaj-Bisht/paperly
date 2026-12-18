@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfcfa">
+<title>Paperly</title>
+<link data-trunk rel="rust" href="crates/paperly-web/Cargo.toml" data-wasm-opt="0">
+<link data-trunk rel="copy-dir" href="web">
+<link rel="manifest" href="web/app.webmanifest">
+<link rel="apple-touch-icon" href="web/icon-192.png">
+<link rel="stylesheet" href="web/style.css">
+<script src="web/bridge.js" defer></script>
+</head>
+<body>
+<header>
+<button id="library" disabled>‹ Library</button>
+<strong id="title">Paperly</strong>
+<output id="status">Opening…</output>
+<button id="options" disabled>Options</button>
+<button id="create" hidden>New notebook</button>
+</header>
+<section id="catalog" aria-label="Notebook library" hidden>
+<input type="search" placeholder="Search notebooks" aria-label="Search notebooks" id="search">
+<div id="rows"></div>
+<nav aria-label="Library pages"><button id="prev">Previous</button><output id="range"></output><button id="next">Next</button></nav>
+</section>
+<div id="shelf" role="toolbar" aria-label="Writing tools" hidden></div>
+<div id="surface" aria-label="Handwriting area" hidden></div>
+<p id="notice" role="alert" hidden></p>
+<dialog aria-labelledby="heading">
+<h2 id="heading">Page options</h2>
+<button id="rename">Rename notebook</button>
+<label><input type="checkbox" id="finger"> Draw with a finger</label>
+<p>By default, write with a pen or mouse. Drag with a finger to pan, pinch to zoom.</p>
+<button id="rule">Toggle ruling</button>
+<h3>Local storage</h3>
+<p id="offline">Offline cache unavailable</p>
+<p>Browser data can be cleared. Safari and the Home Screen may keep separate copies. Save a backup in Files.</p>
+<button id="backup">Download ink</button>
+<button id="restore">Restore as copy</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<button id="retry" hidden>Retry save</button>
+<form method="dialog"><button>Done</button></form>
+</dialog>
+<dialog id="naming" aria-labelledby="prompt">
+<form id="nameForm">
+<h2 id="prompt">New notebook</h2>
+<input id="name" aria-label="Notebook name" placeholder="Notebook name" maxlength="80" required>
+<label id="paper"><input type="checkbox" id="ruled" checked> Ruled paper</label>
+<p id="nameError" role="alert"></p>
+<button type="button" id="cancel">Cancel</button>
+<button id="confirm">Create</button>
+</form>
+</dialog>
+</body>
+</html>

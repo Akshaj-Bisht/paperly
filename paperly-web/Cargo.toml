@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+default-members = ["crates/paperly-core"]
+
+[workspace.dependencies]
+gpui = { git = "https://github.com/zed-industries/gpui", rev = "a91d14f90fc2b3f4d20839224eb58199d550e103", default-features = false }
+gpui_platform = { git = "https://github.com/zed-industries/gpui", rev = "a91d14f90fc2b3f4d20839224eb58199d550e103", default-features = false }
+paperly-core = { path = "crates/paperly-core" }
+
+[profile.dev]
+debug = 0

@@ -1,21 +1,28 @@
-# Primary technical references
+# Official technical references
 
-Consult current SDK/API availability and tool versions at implementation time. This is an implementation brief, not a guarantee that all tools are available on the target OS.
+Consult current docs of pinned versions. Links support the plan, not verified device success.
 
-- Apple PencilKit: https://developer.apple.com/documentation/pencilkit
-- PKCanvasView: https://developer.apple.com/documentation/pencilkit/pkcanvasview
-- PKDrawing: https://developer.apple.com/documentation/pencilkit/pkdrawing
-- PDFKit: https://developer.apple.com/documentation/pdfkit
-- SwiftUI: https://developer.apple.com/documentation/swiftui
-- UIKit: https://developer.apple.com/documentation/uikit
-- Xcode requirements/SDK matrix: https://developer.apple.com/xcode/system-requirements/
-- Apple free personal development account and expiring profiles: https://developer.apple.com/help/account/basics/about-your-developer-account
-- Swift Linux: https://www.swift.org/install/linux/
-- GitHub-hosted runner details: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
-- XcodeGen official repository: https://github.com/yonaskolb/XcodeGen
-- SideStore official docs (Linux initial setup and requirements): https://docs.sidestore.io/docs/installation/prerequisites.html
-- SideStore signing/refresh setup: https://docs.sidestore.io/docs/installation/install
-- Agent Skills overview: https://developers.openai.com/api/docs/guides/tools-skills
-- Project-scoped skills directory guidance: https://developers.openai.com/api/reference/cli
+- GPUI upstream: https://github.com/zed-industries/gpui
+- GPUI web target (stable single-threaded and nightly multi-threaded): https://gpui.rs/docs/platforms/web/
+- GPUI core concepts: https://gpui.rs/docs/concepts/overview/
+- GPUI accessibility (verify browser support independently): https://gpui.rs/docs/app/accessibility/
+- GPUI example gallery (repository paths can change): https://github.com/zed-industries/zed/tree/main/crates/gpui/examples
+- Rust Linux install: https://rust-lang.org/install
+- Rust WASM target: https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html
+- Trunk: https://trunkrs.dev/
+- wasm-bindgen guide: https://wasm-bindgen.github.io/wasm-bindgen/
+- Pointer Events: https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent
+- Coalesced samples (optional): https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents
+- IndexedDB: https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API
+- Storage persistence and eviction: https://webkit.org/blog/14403/updates-to-storage-policy/
+- Service workers/HTTPS: https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
+- Safari Home Screen installation: https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados
+- PDF.js: https://mozilla.github.io/pdf.js/
+- Playwright browsers: https://playwright.dev/docs/browsers
+- Agent Skills standard: https://developers.openai.com/api/docs/guides/tools-skills
 
-Avoid using random downloadable signing certificates, unofficial binary mirrors, or tutorials that require disabling platform security beyond documented developer-mode setup. Never share account credentials or pairing material.
+Use only official trusted tooling/downloads and current docs. Record GPUI and renderer support empirically before scaling project.
+
+- GPUI Linux: https://gpui.rs/docs/platforms/linux/
+- GPUI Windows: https://gpui.rs/docs/platforms/windows/
+- Chrome Android web app install: https://support.google.com/chrome/answer/9658361

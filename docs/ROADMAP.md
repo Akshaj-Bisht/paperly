@@ -1,30 +1,34 @@
-# Delivery milestones and agent coordination
+# Milestones and agent coordination
 
-Implement in order. Timeline depends on actual CI/iPad access. A gate marked "device unverified" is not passed; other nonblocked work can continue with explicit status, but do not call stable.
+A successful desktop GPUI build or Chromium screenshot is not proof of Safari support. A gate that requires owner hardware remains blocked until tested. Implement small increments; continue unrelated work only with explicit blocker status.
 
-| Milestone | Output | Gate |
+| Phase | Deliverable | Gate |
 |---|---|---|
-| 0 — Build proof | App shell, real Xcode project, macOS CI, device IPA artifact/hash, owner install instructions | macOS device build succeeds, archive validated, owner's actual IPA installs/launches via SideStore |
-| 1 — Writing MVP | One-page notebook/library, native tools, zoom/pan, saves, reopen, elementary editable export/backup | Real Pencil input, controls, persisted ink (reopen/background/Airplane Mode), save failure tests |
-| 2 — Notebook | Page flows, thumbnails, folder library, templates, useful page navigation, lasso, continuous scrolling if verified | Multiple pages distinct and save safely; rapid switch/reorder/delete, 200-page load baseline |
-| 3 — PDF | Import/export, independent editable ink, aligned PDF background, selected range, image support if stable | Actual Files import/export, rotated/mixed-size PDF and annotation alignment; no source modification |
-| 4 — Reliability | Archive schema and safe importer, backups, recovery, trash, migrations, atomic operations | Round trip including PDF + ink, invalid archives and interrupted writes tested |
-| 5 — Stable | Polished responsive UI, accessibility, performance, refresh/update, docs | Owner on-device acceptance checklist, actual CI evidence, backup/update validated; honest limitations |
+| 0 — GPUI web feasibility | Pinned working WASM startup, one page with pen events, basic visible stroke/erase/undo/save/export, installable offline shell, LAN + HTTPS instructions | Actual Safari + Home Screen on owner's iPad launches GPUI renderer, Pencil strokes and touch/palm rules acceptable, save/reopen + Airplane Mode test; Linux release build & browser evidence |
+| 1 — Writing MVP | Library with real one-page notebooks, colored/width tools, ruled/blank, zoom, gestures, persistent vector edits and backup | Data survives reopen/reload/page changes, failure tests, physical handwriting, basic UI responsive |
+| 2 — Multipage | Pages, folder tree, thumbnails, templates, lasso/partial erase, continuous scroll fallback | Independent page revisions, rapid navigation/reorder/duplicate/trash, 200-page profile; actual iPad input and no wrong-page ink |
+| 3 — PDF | Local import/render/export, independent ink, image placements if stable | Rotated/mixed-size PDF markers align, original bytes intact, export opens in Files, works offline |
+| 4 — Reliability | Versioned editable archive, validation, recovery, migration safe, PWA upgrades retaining notes, external backup | Corrupt/duplicate/oversize import rejected, valid round trip remains editable, failure/upgrade/restore tests |
+| 5 — Stable | Markdown support, native desktop and Android PWA release, responsive polish, accessibility, docs | Owner on-device and native desktop checks pass; actual Linux CI, browser and physical evidence, known limitations documented |
 
-## Teams / task ownership (optional)
-Only delegate if the coding agent supports it and the user authorizes parallel tasks. Otherwise the same lead does all roles sequentially. Use distinct worktrees/branches, not simultaneous edits to same files. Lead owns interfaces and integration, resolves conflicts.
-- Lead/architecture: project setup, domain types/contracts, milestone tracking, integration. Own App/Models and project.yml initially; agree protocols before parallel work.
-- Drawing engineer: Core/Drawing and Editor canvas bridge, gestures, tools, undo. Own only specified paths; coordinate tool state API with UI.
-- UI engineer: Features/Library, Editor chrome, PageManager, Settings, Components. Use design spec, actual state, accessibility. Don't duplicate or mock storage/engine interfaces for production.
-- Storage engineer: Core/Storage, manifest schemas, repository protocol, backup/migration, unit tests. No destructive changes or private data logging.
-- PDF engineer: Core/PDF and PDF-related UI agreed with lead; shared coordinate model, asset integration, export tests.
-- Build/QA engineer: CI, scripts, tests/device instructions, evidence. No secret provisioning or repo publication. Review app behavior independently of author.
+## Optional parallel roles
+Only if owner authorizes parallel agents and tool supports it; otherwise sequential lead. Use separate branches/worktrees, non-overlapping ownership and agreed interfaces before edits.
+- Lead/GPUI web platform: workspace, pinned dependency/toolchain, startup, interface contracts, integration, go/no-go gate.
+- Drawing engineer: paperly-core ink geometry/history, paperly-ui custom element, web pointer adapter. Coordinate with UI/storage; inspect actual GPUI backend.
+- UI engineer: GPUI Library/Editor chrome/Page drawer/Settings, design and responsive/focus/accessibility. Don't fork a second UI framework.
+- Storage engineer: browser adapter, schema/revisions, backup validation, migration. Keep Ink model interface stable.
+- PDF engineer: PDF.js/export bridge, page geometry, local assets, tests.
+- Delivery/QA engineer: Trunk/static HTTPS, manifest/service worker/offline update, Linux CI and Playwright screenshots, physical test instructions.
+Lead reviews diffs, contracts, actual logs and screenshots, merges only when safe; no same-file concurrent edits, no silent overwrites. Record blockers and request owner-only checks individually. No fake implementations or visual screenshot generation.
 
-At each milestone, lead assigns concrete file ownership and API contract, agents return diffs/test evidence/blockers, lead merges after review. If concurrent edits conflict, stop and reconcile with lead before overwriting. Avoid "one agent for everything" monolithic first PR. No generated fake screenshot or duplicate application targets. Follow interface and change-management rules in AGENTS.md.
+## Prompts for subsequent phases
+- "Implement Phase 1 using GPUI UI and ink/storage skills; prove editable data survives reopening and inspect real browser screenshots."
+- "Implement Phase 2 with stable IDs and lazy page rendering; profile 200-page synthetic notebook and test rapid page switching. Preserve any pending ink."
+- "Implement Phase 3 with PDF geometry/asset tests including rotation and mixed size; no remote files or destructive conversion."
+- "Implement Phase 4 with storage/PWA skills and validate offline update + duplicate/malformed restore. Never clear users' DB."
+- "Run Phase 5 acceptance and physical verification. Fix actual defects, label unverified tests and provide a deployable static build, not IPA."
 
-## Suggested follow-up tasks
-After the first prompt is complete:
-1. "Implement milestone 2 using the notebook and drawing skills. Make page transitions lossless and use the specified design. Do not proceed to PDF until multi-page tests pass or remain explicitly blocked."
-2. "Implement milestone 3 using the PDF and storage skills. Include a mixed-size/rotated PDF test and an exported annotation alignment screenshot or measured comparison."
-3. "Implement milestone 4 using the storage skill, run adversarial import and save interruption tests, and verify restores do not overwrite existing notebooks."
-4. "Run milestone 5 using UI and QA skills. Fix actual layout and interaction defects. Record on-device results separately from simulated tests. Prepare unsigned artifact only."
+## Insert milestones after handwriting first
+After phases 0–1, add a separate native Linux desktop smoke target using shared UI/core, then implement plain Markdown editor in shared library alongside phases 2–3 (no hybrid yet). Windows native and Android PWA smoke checks follow; full cross-platform polish and packaging before stable. Desktop/Markdown failures do not invalidate already working iPad handwriting; track each independently. Later v1.x optional sync design after data integrity and backup; no forced accounts/server. Hybrid editor is future; portable manifest supports typed content now.
+
+Additional role: Markdown/portability — own shared Document kind, safe preview, GPUI text input, native file open/save conflict handling, plain .md and archive interchange. Optional sync later, no network before approval. Coordinate schemas with storage lead.
